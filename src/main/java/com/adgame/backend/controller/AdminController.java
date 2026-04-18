@@ -3,12 +3,14 @@ package com.adgame.backend.controller;
 import com.adgame.backend.common.ApiResponse;
 import com.adgame.backend.dto.AdminLoginRequest;
 import com.adgame.backend.dto.KnowledgeArticleRequest;
+import com.adgame.backend.model.AiAnalysisResult;
 import com.adgame.backend.model.GameRecord;
 import com.adgame.backend.model.KnowledgeArticle;
 import com.adgame.backend.model.User;
 import com.adgame.backend.service.AdminAuthService;
 import com.adgame.backend.service.KnowledgeService;
 import com.adgame.backend.service.RecordService;
+import com.adgame.backend.service.TrainingAnalysisService;
 import com.adgame.backend.service.UserService;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,12 +33,14 @@ public class AdminController {
     private final RecordService recordService;
     private final KnowledgeService knowledgeService;
     private final AdminAuthService adminAuthService;
+    private final TrainingAnalysisService trainingAnalysisService;
 
-    public AdminController(UserService userService, RecordService recordService, KnowledgeService knowledgeService, AdminAuthService adminAuthService) {
+    public AdminController(UserService userService, RecordService recordService, KnowledgeService knowledgeService, AdminAuthService adminAuthService, TrainingAnalysisService trainingAnalysisService) {
         this.userService = userService;
         this.recordService = recordService;
         this.knowledgeService = knowledgeService;
         this.adminAuthService = adminAuthService;
+        this.trainingAnalysisService = trainingAnalysisService;
     }
 
     @PostMapping("/login")
@@ -54,6 +58,7 @@ public class AdminController {
         result.put("userCount", userService.listAll().size());
         result.put("recordCount", recordService.listAll().size());
         result.put("knowledgeCount", knowledgeService.list().size());
+        result.put("analysisCount", trainingAnalysisService.listAll().size());
         result.put("latestRecords", recordService.listRecent(8));
         return ApiResponse.ok(result);
     }
@@ -69,6 +74,14 @@ public class AdminController {
     @GetMapping("/records")
     public ApiResponse<List<GameRecord>> records() {
         return ApiResponse.ok(recordService.listAll());
+    }
+
+    @GetMapping("/analyses")
+    public ApiResponse<List<AiAnalysisResult>> analyses(@RequestParam(required = false) Long userId) {
+        if (userId == null) {
+            return ApiResponse.ok(trainingAnalysisService.listAll());
+        }
+        return ApiResponse.ok(trainingAnalysisService.listByUser(userId));
     }
 
     @GetMapping("/knowledge")
@@ -99,4 +112,3 @@ public class AdminController {
         return ApiResponse.ok("删除成功", true);
     }
 }
-

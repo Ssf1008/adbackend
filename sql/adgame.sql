@@ -56,6 +56,22 @@ CREATE TABLE IF NOT EXISTS admin_user (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
+-- AI 分析结果表（新增）
+CREATE TABLE IF NOT EXISTS ai_analysis_result (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    overall_score INT,
+    summary TEXT,
+    strengths_json TEXT,
+    risks_json TEXT,
+    suggestions_json TEXT,
+    model_name VARCHAR(100),
+    source_record_count INT DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_analysis_user_time(user_id, created_at),
+    CONSTRAINT fk_analysis_user FOREIGN KEY (user_id) REFERENCES app_user(id)
+);
+
 INSERT INTO game_type (code, game_name, category, description) VALUES
 ('memory_number', '数字记忆', '记忆训练', '观察数字后进行回忆输入'),
 ('logic_shape', '图形规律', '逻辑推理', '根据图形规律选择正确答案'),
